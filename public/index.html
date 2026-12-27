@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Snapish</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="screen active">
+    <div class="brand">👻<h1>Snapish</h1></div>
+    <form id="loginForm" class="stack">
+      <input id="username" placeholder="Pick a username" maxlength="20" autocomplete="off" required />
+      <button type="submit" class="primary">Let's go</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </section>
+
+  <!-- Main app -->
+  <section id="app" class="screen">
+    <header>
+      <span id="me"></span>
+      <span id="netStatus" class="muted"></span>
+    </header>
+
+    <!-- Camera -->
+    <div id="tab-camera" class="tab">
+      <div class="camera">
+        <canvas id="preview" width="540" height="720"></canvas>
+        <img id="reviewImg" class="hidden" alt="Snap preview" />
+      </div>
+      <video id="src" class="offscreen" autoplay playsinline muted></video>
+      <p id="camError" class="error"></p>
+
+      <div id="camControls">
+        <div id="filters" class="strip"></div>
+        <div id="stickers" class="strip"></div>
+        <div class="cam-buttons">
+          <button id="flipBtn" title="Flip camera">🔄</button>
+          <button id="captureBtn" class="shutter" aria-label="Take snap"></button>
+          <button id="clearStickers" title="Remove stickers">Clear</button>
+        </div>
+      </div>
+
+      <div id="reviewPanel" class="review hidden">
+        <input id="caption" maxlength="80" placeholder="Add a caption…" autocomplete="off" />
+        <select id="recipient"></select>
+        <div class="row2">
+          <button id="retakeBtn">Retake</button>
+          <button id="sendSnapBtn" class="primary">Send snap</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div id="tab-chat" class="tab hidden">
+      <div id="contactsView">
+        <h2>Online now</h2>
+        <ul id="contacts" class="list"></ul>
+        <p id="contactsEmpty" class="muted">No one else is online yet. Open this page in another browser or device to test.</p>
+      </div>
+      <div id="convoView" class="hidden">
+        <div class="convo-head">
+          <button id="backBtn" title="Back">←</button>
+          <strong id="convoName"></strong>
+          <span class="spacer"></span>
+          <button id="voiceBtn" title="Voice call">📞</button>
+          <button id="videoBtn" title="Video call">🎥</button>
+        </div>
+        <div id="messages" class="messages"></div>
+        <form id="chatForm" class="chat-input">
+          <input id="chatInput" placeholder="Send a chat" maxlength="500" autocomplete="off" />
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Snaps inbox -->
+    <div id="tab-snaps" class="tab hidden">
+      <h2>Snaps</h2>
+      <ul id="inbox" class="list"></ul>
+      <p id="inboxEmpty" class="muted">No new snaps. Each snap disappears after you view it once.</p>
+      <p id="sentCount" class="muted"></p>
+    </div>
+
+    <nav>
+      <button data-tab="camera" class="active">📷 Camera</button>
+      <button data-tab="chat">💬 Chat</button>
+      <button data-tab="snaps">👻 Snaps<span id="snapBadge" class="badge hidden"></span></button>
+    </nav>
+  </section>
+
+  <!-- Call screen -->
+  <div id="callOverlay" class="overlay hidden">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div id="callAvatar"></div>
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div class="call-info">
+      <strong id="callTitle"></strong>
+      <span id="callStatus" class="muted"></span>
+    </div>
+    <div class="call-controls">
+      <button id="muteBtn">Mute</button>
+      <button id="camBtn">Camera off</button>
+      <button id="hangupBtn" class="danger">End</button>
+    </div>
+  </div>
+
+  <!-- Incoming call -->
+  <div id="incoming" class="overlay hidden">
+    <div class="card">
+      <p id="incomingText"></p>
+      <div class="row2">
+        <button id="declineBtn" class="danger">Decline</button>
+        <button id="acceptBtn" class="primary">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snap viewer (view once) -->
+  <div id="snapViewer" class="overlay hidden">
+    <div class="viewer-bar"><div id="viewerBar"></div></div>
+    <img id="viewerImg" alt="" />
+    <p id="viewerCaption"></p>
+    <p class="muted">Tap anywhere to close</p>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
