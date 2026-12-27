@@ -1,8 +1,8 @@
 {
   "name": "snapish",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Snapchat-style app: camera filters, snaps, chat, voice and video calls",
+  "description": "Snapchat-style app: camera filters, photo and video snaps, stories, chat, voice and video calls, accounts with profile photos",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "express": "^4.19.2",
+    "pg": "^8.23.1",
     "ws": "^8.17.1"
   }
 }

@@ -1,0 +1,13 @@
+{
+  "name": "Snapish",
+  "short_name": "Snapish",
+  "description": "Photo and video snaps, stories, chat and calls",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffc00",
+  "theme_color": "#fffc00",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

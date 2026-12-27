@@ -3,130 +3,234 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#fffc00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Snapish" />
   <title>Snapish</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Login -->
+  <div id="netStatus" class="net hidden"></div>
+
+  <!-- ===== Login / sign up ===== -->
   <section id="login" class="screen active">
-    <div class="brand">👻<h1>Snapish</h1></div>
-    <form id="loginForm" class="stack">
-      <input id="username" placeholder="Pick a username" maxlength="20" autocomplete="off" required />
-      <button type="submit" class="primary">Let's go</button>
-      <p id="loginError" class="error"></p>
-    </form>
+    <div class="login-wrap">
+      <div class="logo-mark"><svg class="ic logo" data-icon="ghost" viewBox="0 0 24 24" aria-hidden="true"></svg></div>
+      <h1 class="wordmark">Snapish</h1>
+      <form id="authForm" class="login-form">
+        <label class="field">
+          <span class="sr-only">Username</span>
+          <input id="username" placeholder="Username" maxlength="20" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span class="sr-only">Password</span>
+          <input id="password" type="password" placeholder="Password (6+ characters)" minlength="6" maxlength="100" autocomplete="current-password" required />
+        </label>
+        <button type="submit" id="authBtn" class="btn-primary">Log in</button>
+        <p id="loginError" class="notice" aria-live="polite"></p>
+      </form>
+      <button id="switchAuth" class="link-btn" type="button">New here? Sign up</button>
+    </div>
   </section>
 
-  <!-- Main app -->
+  <!-- ===== Logged-in app ===== -->
   <section id="app" class="screen">
-    <header>
-      <span id="me"></span>
-      <span id="netStatus" class="muted"></span>
-    </header>
 
     <!-- Camera -->
     <div id="tab-camera" class="tab">
-      <div class="camera">
-        <canvas id="preview" width="540" height="720"></canvas>
-        <img id="reviewImg" class="hidden" alt="Snap preview" />
+      <div class="cam-stage" id="stage">
+        <canvas id="preview"></canvas>
+        <img id="reviewImg" class="hidden" alt="Photo preview" />
+        <video id="reviewVid" class="hidden" loop muted playsinline></video>
       </div>
       <video id="src" class="offscreen" autoplay playsinline muted></video>
-      <p id="camError" class="error"></p>
 
-      <div id="camControls">
-        <div id="filters" class="strip"></div>
-        <div id="stickers" class="strip"></div>
-        <div class="cam-buttons">
-          <button id="flipBtn" title="Flip camera">🔄</button>
-          <button id="captureBtn" class="shutter" aria-label="Take snap"></button>
-          <button id="clearStickers" title="Remove stickers">Clear</button>
+      <div id="camTop" class="cam-top">
+        <button id="profileBtn" class="avatar-btn" data-go="settings" aria-label="Profile and settings"></button>
+        <button id="flipBtn" class="round" data-icon="flip" aria-label="Flip camera"></button>
+      </div>
+      <p id="camError" class="notice cam-error"></p>
+
+      <div id="camControls" class="cam-bottom">
+        <div id="filters" class="strip" role="group" aria-label="Filters"></div>
+        <div id="stickers" class="strip" role="group" aria-label="Stickers"></div>
+        <div class="shutter-row">
+          <button id="chatBtn" class="round badge-host" data-go="chat" aria-label="Chat">
+            <span class="ico" data-icon="chat"></span>
+            <span id="chatBadge" class="badge hidden"></span>
+          </button>
+          <button id="captureBtn" class="shutter" aria-label="Take photo, or hold for video"><span></span></button>
+          <button id="storiesBtn" class="round" data-go="stories" data-icon="stories" aria-label="Stories"></button>
         </div>
+        <p class="hint">Tap for photo · Hold for video</p>
       </div>
 
       <div id="reviewPanel" class="review hidden">
-        <input id="caption" maxlength="80" placeholder="Add a caption…" autocomplete="off" />
-        <select id="recipient"></select>
-        <div class="row2">
-          <button id="retakeBtn">Retake</button>
-          <button id="sendSnapBtn" class="primary">Send snap</button>
+        <button id="retakeBtn" class="round review-close" data-icon="x" aria-label="Discard"></button>
+        <div class="review-bottom">
+          <input id="caption" class="caption-input" maxlength="80" placeholder="Add a caption" autocomplete="off" />
+          <div class="review-send">
+            <span class="pill-wrap"><select id="recipient" class="pill-select" aria-label="Send to"></select><span class="chev" data-icon="chev" aria-hidden="true"></span></span>
+            <button id="sendSnapBtn" class="send-btn" data-icon="send" aria-label="Send"></button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Chat -->
-    <div id="tab-chat" class="tab hidden">
+    <div id="tab-chat" class="tab page hidden">
       <div id="contactsView">
-        <h2>Online now</h2>
+        <header class="page-head">
+          <h2 class="page-title">Chat</h2>
+          <button class="round dark" data-go="camera" data-icon="x" aria-label="Close chat"></button>
+        </header>
+
+        <section id="snapsSection" class="hidden">
+          <h3 class="section-title">New snaps</h3>
+          <ul id="snapsList" class="list"></ul>
+        </section>
+
+        <h3 class="section-title">Friends online</h3>
         <ul id="contacts" class="list"></ul>
-        <p id="contactsEmpty" class="muted">No one else is online yet. Open this page in another browser or device to test.</p>
+        <p id="contactsEmpty" class="empty">No one else is online yet. Open Snapish on another device to test.</p>
       </div>
-      <div id="convoView" class="hidden">
-        <div class="convo-head">
-          <button id="backBtn" title="Back">←</button>
-          <strong id="convoName"></strong>
-          <span class="spacer"></span>
-          <button id="voiceBtn" title="Voice call">📞</button>
-          <button id="videoBtn" title="Video call">🎥</button>
-        </div>
+
+      <div id="convoView" class="hidden convo">
+        <header class="page-head">
+          <button id="backBtn" class="round dark" data-icon="back" aria-label="Back to chats"></button>
+          <div class="convo-title"><span id="convoAvatar"></span><strong id="convoName"></strong></div>
+          <span class="head-actions">
+            <button id="voiceBtn" class="round dark" data-icon="phone" aria-label="Voice call"></button>
+            <button id="videoBtn" class="round dark" data-icon="video" aria-label="Video call"></button>
+          </span>
+        </header>
         <div id="messages" class="messages"></div>
         <form id="chatForm" class="chat-input">
           <input id="chatInput" placeholder="Send a chat" maxlength="500" autocomplete="off" />
-          <button class="primary" type="submit">Send</button>
+          <button class="send-btn" type="submit" data-icon="send" aria-label="Send chat"></button>
         </form>
       </div>
     </div>
 
-    <!-- Snaps inbox -->
-    <div id="tab-snaps" class="tab hidden">
-      <h2>Snaps</h2>
-      <ul id="inbox" class="list"></ul>
-      <p id="inboxEmpty" class="muted">No new snaps. Each snap disappears after you view it once.</p>
-      <p id="sentCount" class="muted"></p>
+    <!-- Stories -->
+    <div id="tab-stories" class="tab page hidden">
+      <header class="page-head">
+        <button class="round dark" data-go="camera" data-icon="x" aria-label="Close stories"></button>
+        <h2 class="page-title">Stories</h2>
+        <button class="round dark" data-go="camera" data-icon="plus" aria-label="Add a story"></button>
+      </header>
+      <ul id="storyList" class="list"></ul>
+      <p id="storiesEmpty" class="empty">No stories yet. Take a photo or hold for a video, then choose My story.</p>
+      <p class="fine">Stories disappear after 24 hours.</p>
     </div>
 
-    <nav>
-      <button data-tab="camera" class="active">📷 Camera</button>
-      <button data-tab="chat">💬 Chat</button>
-      <button data-tab="snaps">👻 Snaps<span id="snapBadge" class="badge hidden"></span></button>
-    </nav>
-  </section>
+    <!-- Settings -->
+    <div id="tab-settings" class="tab page hidden">
+      <header class="page-head">
+        <button class="round dark" data-go="camera" data-icon="x" aria-label="Close settings"></button>
+        <h2 class="page-title">Profile</h2>
+        <span class="spacer"></span>
+      </header>
 
-  <!-- Call screen -->
-  <div id="callOverlay" class="overlay hidden">
-    <video id="remoteVideo" autoplay playsinline></video>
-    <div id="callAvatar"></div>
-    <video id="localVideo" autoplay playsinline muted></video>
-    <div class="call-info">
-      <strong id="callTitle"></strong>
-      <span id="callStatus" class="muted"></span>
-    </div>
-    <div class="call-controls">
-      <button id="muteBtn">Mute</button>
-      <button id="camBtn">Camera off</button>
-      <button id="hangupBtn" class="danger">End</button>
-    </div>
-  </div>
+      <div class="profile-card">
+        <div id="setAvatar" class="profile-avatar"></div>
+        <strong id="setName" class="profile-name"></strong>
+        <div class="profile-actions">
+          <button id="changePhotoBtn" class="btn-ghost" type="button">Change photo</button>
+          <button id="removePhotoBtn" class="btn-ghost" type="button">Remove</button>
+        </div>
+        <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      </div>
 
-  <!-- Incoming call -->
-  <div id="incoming" class="overlay hidden">
-    <div class="card">
-      <p id="incomingText"></p>
-      <div class="row2">
-        <button id="declineBtn" class="danger">Decline</button>
-        <button id="acceptBtn" class="primary">Accept</button>
+      <div class="settings-group">
+        <label class="setting-row">
+          <span class="setting-icon" data-icon="mirror"></span>
+          <span class="setting-label">Mirror selfie camera</span>
+          <input id="mirrorToggle" type="checkbox" class="switch" />
+        </label>
+      </div>
+
+      <div class="settings-group">
+        <details id="pwDetails" class="setting-details">
+          <summary class="setting-row">
+            <span class="setting-icon" data-icon="lock"></span>
+            <span class="setting-label">Change password</span>
+          </summary>
+          <form id="pwForm" class="pw-form">
+            <input id="oldPw" type="password" placeholder="Current password" autocomplete="current-password" required />
+            <input id="newPw" type="password" placeholder="New password (6+ characters)" minlength="6" maxlength="100" autocomplete="new-password" required />
+            <button class="btn-primary" type="submit">Update password</button>
+            <p id="pwMsg" class="notice" aria-live="polite"></p>
+          </form>
+        </details>
+      </div>
+
+      <div class="settings-group">
+        <button id="logoutBtn" class="setting-row danger-row" type="button">
+          <span class="setting-icon" data-icon="logout"></span>
+          <span class="setting-label">Log out</span>
+        </button>
       </div>
     </div>
+  </section>
+
+  <!-- ===== Calls ===== -->
+  <div id="callScreen" class="overlay call-screen hidden">
+    <div class="call-top">
+      <div id="callTitle" class="call-name"></div>
+      <div id="callStatus" class="call-status"></div>
+    </div>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="call-avatar-wrap"><div id="callAvatar"></div></div>
+    <video id="localVideo" class="local-preview" autoplay playsinline muted></video>
+    <div class="call-bar">
+      <button id="muteBtn" class="ctl" aria-label="Mute microphone"></button>
+      <button id="camBtn" class="ctl video-only" aria-label="Turn camera off"></button>
+      <button id="flipCallBtn" class="ctl video-only" data-icon="flip" aria-label="Flip camera"></button>
+      <button id="hangupBtn" class="ctl end" data-icon="phone" aria-label="End call"></button>
+    </div>
   </div>
 
-  <!-- Snap viewer (view once) -->
+  <div id="incomingScreen" class="overlay call-screen hidden">
+    <div class="call-top">
+      <div id="incomingName" class="call-name"></div>
+      <div id="incomingKind" class="call-status"></div>
+    </div>
+    <div class="call-avatar-wrap ringing"><div id="incomingAvatar"></div></div>
+    <div class="call-bar two">
+      <button id="declineBtn" class="ctl end" data-icon="phone" aria-label="Decline call"></button>
+      <button id="acceptBtn" class="ctl accept" data-icon="phone" aria-label="Accept call"></button>
+    </div>
+  </div>
+
+  <!-- ===== Story viewer ===== -->
+  <div id="storyViewer" class="overlay hidden">
+    <div id="storyBars" class="story-bars"></div>
+    <header class="story-head">
+      <span id="storyAvatar"></span>
+      <div class="story-meta"><strong id="storyAuthor"></strong><span id="storyTime"></span></div>
+      <button id="storyDelBtn" class="round" data-icon="trash" aria-label="Delete story"></button>
+      <button id="storyCloseBtn" class="round" data-icon="x" aria-label="Close story"></button>
+    </header>
+    <img id="storyImg" alt="" />
+    <video id="storyVid" playsinline autoplay></video>
+    <p id="storyCaption" class="story-caption"></p>
+    <button id="storyPrev" class="zone zone-prev" aria-label="Previous story"></button>
+    <button id="storyNext" class="zone zone-next" aria-label="Next story"></button>
+  </div>
+
+  <!-- ===== Snap viewer (view once) ===== -->
   <div id="snapViewer" class="overlay hidden">
-    <div class="viewer-bar"><div id="viewerBar"></div></div>
+    <div id="viewerBarWrap" class="story-bars single"><div class="seg"><div id="viewerBar" class="fill"></div></div></div>
     <img id="viewerImg" alt="" />
-    <p id="viewerCaption"></p>
-    <p class="muted">Tap anywhere to close</p>
+    <video id="viewerVid" class="hidden" playsinline autoplay></video>
+    <p id="viewerCaption" class="story-caption"></p>
+    <p class="fine light">Tap to close · Snaps disappear after viewing</p>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
   <script src="app.js"></script>
 </body>
